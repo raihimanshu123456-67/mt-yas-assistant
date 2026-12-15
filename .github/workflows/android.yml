@@ -6,7 +6,7 @@ on:
   push:
     paths:
 
-      MT_YAS_Assistant_v0.3.5_Simplified_Entries_Locations_Report_Source_v2.zip
+            - 'MT_YAS_Assistant_v0.3.5_Simplified_Entries_Locations_Report_Source_v2.zip'
 
 permissions:
   contents: read
