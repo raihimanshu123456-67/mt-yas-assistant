@@ -1,12 +1,12 @@
 
-name: Build MT YAS Android APK
+name: Build MT YAS Standalone APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'MT_YAS_Phase1_Source.zip'
-      - '.github/workflows/android.yml'
+
+    MT_YAS_Assistant_v0.3.5_Separate_Install_Source.zip
 
 permissions:
   contents: read
@@ -19,35 +19,42 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract Android project
-        run: unzip MT_YAS_Phase1_Source.zip
-
+      - name: Extract standalone Android project
+        run: unzip -o -q MT_YAS_Assistant_v0.3.5_Separate_Install_Source.zip
+        
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK licences
+      - name: Locate Android SDK manager
         run: |
-          set +o pipefail
-          yes | sdkmanager --licenses
+          SDKMANAGER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android SDK manager not found"
+            exit 1
+          fi
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
-        run: gradle -p MT_YAS_Phase1 assembleDebug
+      - name: Build APK
+        run: gradle --no-daemon -p MT_YAS_Phase1 assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MT-YAS-Phase1-APK
+          name: MT-YAS-Assistant-v0.3.5-APK
+          
           path: MT_YAS_Phase1/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           
