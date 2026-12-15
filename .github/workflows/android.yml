@@ -5,8 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-
-          - 'MT_YAS_Assistant_v0.3.5_Separate_Install_Source.zip'
+      - 'MT_YAS_Assistant_v0.3.5_Separate_Install_Source.zip'
 
 permissions:
   contents: read
